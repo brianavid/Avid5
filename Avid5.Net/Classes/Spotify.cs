@@ -20,6 +20,7 @@ using System.Runtime.InteropServices.Marshalling;
 /// </summary>
 public static class Spotify
 {
+    const int NumberOfLibraryObjectsFetched = 50;
     static Logger logger = LogManager.GetCurrentClassLogger();
 
     //  A publicly available URI running thew OAUTH authentication with the necessary Client Secret
@@ -1497,7 +1498,7 @@ public static class Spotify
         var artists = new List<SpotifyData.Artist>();
 
         // Consume the Spotify stream asynchronously
-        await foreach (var fullArtist in col.Take(200))
+        await foreach (var fullArtist in col.Take(NumberOfLibraryObjectsFetched))
         {
             artists.Add(MakeArtist(fullArtist));
         }
@@ -1577,7 +1578,7 @@ public static class Spotify
         var albums = new List<SpotifyData.Album>();
 
         // Consume the Spotify stream asynchronously
-        await foreach (var item in col.Take(200))
+        await foreach (var item in col.Take(NumberOfLibraryObjectsFetched))
         {
             string albumId = GetAlbumId(item);
 
@@ -1642,7 +1643,7 @@ public static class Spotify
     {
         var tracks = new List<SpotifyData.Track>();
 
-        await foreach (var t in col.Take(200))
+        await foreach (var t in col.Take(NumberOfLibraryObjectsFetched))
         {
             // Assuming MakeTrackAsync is now an async method
             var track = await MakeTrackAsync(t, album);
@@ -1669,8 +1670,8 @@ public static class Spotify
     {
         var tracks = new List<SpotifyData.Track>();
 
-        // Apply Take(200) here to prevent fetching unnecessary FullTracks
-        await foreach (var t in col.Take(200))
+        // Apply Take(NumberOfLibraryObjectsFetched) here to prevent fetching unnecessary FullTracks
+        await foreach (var t in col.Take(NumberOfLibraryObjectsFetched))
         {
             var fullTrack = await GetFullTrackAsync(t.Id);
             var track = await MakeTrackAsync(fullTrack, album);
@@ -1690,7 +1691,7 @@ public static class Spotify
     {
         var tracks = new List<SpotifyData.Track>();
 
-        await foreach (var p in col.Take(200))
+        await foreach (var p in col.Take(NumberOfLibraryObjectsFetched))
         {
             var track = await MakeTrackAsync(p.Track, null);
             if (track != null)
@@ -1719,7 +1720,7 @@ public static class Spotify
     static async Task<IEnumerable<SpotifyData.Playlist>> MakePlaylistsAsync(IAsyncEnumerable<FullPlaylist> col)
     {
         var playlists = new List<SpotifyData.Playlist>();
-        await foreach (var p in col.Take(200))
+        await foreach (var p in col.Take(NumberOfLibraryObjectsFetched))
         {
             playlists.Add(MakePlaylist(p));
         }
